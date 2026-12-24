@@ -97,8 +97,18 @@ V.block = b => {
   if (b.fix) return `<div class="box fix"><p><b>Slide cần lưu ý.</b> ${ic(b.fix)}</p></div>`;
   if (b.note) return `<div class="box note"><p>${ic(b.note)}</p></div>`;
   if (b.tree) return `<div class="tw">${V.tree(V.parseTree(b.tree))}</div><p class="mut">${b.cap}</p>`;
+  if (b.mt) return V.matrix(b.mt);
+  if (b.fr) return `<div class="hinh">${V.frame(b.fr)}</div>`;
+  if (b.hoi) { const [q, o, e] = b.hoi, r = [...q].reduce((s, c) => s + c.charCodeAt(0), 0) % o.length; return `<div class="hoi"><p><b>Đoán thử.</b> ${ic(q)}</p><div class="row">${o.map((_, i) => (i + r) % o.length).map(k => `<button type="button" data-hoi="${k}">${ic(o[k])}</button>`).join('')}</div><p class="ra" role="status" data-e="${esc(ic(e))}"></p></div>`; }
   if (b.lab) return `<div data-lab="${b.lab[0]}" data-in="${esc(b.lab[1])}"></div>`;
   return '';
+};
+// Một mục lý thuyết: phần dễ đọc hiện trước, code và phần chi tiết của bản gốc thu gọn bên dưới
+V.muc = s => {
+  const d = s.dh; if (!d) return s.b.map(V.block).join('');
+  const rest = s.b.filter((_, i) => !d.v.includes(i)), code = rest.filter(b => b.c), more = rest.filter(b => !b.c);
+  const box = (t, h) => `<details class="them"><summary>${t}</summary><div>${h}</div></details>`;
+  return d.v.map(x => V.block(typeof x === 'number' ? s.b[x] : x)).join('') + (code.length ? box('Xem code C++', (d.code ? `<p>${ic(d.code)}</p>` : '') + code.map(V.block).join('')) : '') + (more.length ? box(more.some(b => b.fix) ? 'Đọc kỹ hơn, có chỗ slide cần lưu ý' : 'Đọc kỹ hơn', more.map(V.block).join('')) : '');
 };
 globalThis.V = V;
 }
