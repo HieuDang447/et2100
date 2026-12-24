@@ -7,6 +7,8 @@ const KW = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\]|\\.)+')|\b(int|void|boo
 V.code = (c, copy = true) => { let o = '', p = 0; for (const m of c.matchAll(KW)) { o += esc(c.slice(p, m.index)); o += m[1] ? `<span class="cm">${esc(m[1])}</span>` : m[3] ? `<span class="kw">${m[3]}</span>` : esc(m[0]); p = m.index + m[0].length; } return `<div class="code">${copy ? '<button type="button" data-copy>Chép</button>' : ''}<pre tabindex="0"><code style="background:none;padding:0;overflow-wrap:normal">${o + esc(c.slice(p))}</code></pre></div>`; };
 V.table = t => `<div class="tw"><table><thead><tr>${t[0].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
+V.matrix = m => `<div class="tw"><table class="gt mt"><thead><tr><th></th>${m.V.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${m.M.map((r, i) => `<tr><th scope="row">${m.V[i]}</th>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
 /* ---- cây ---- */
 V.tree = (t, o = {}) => {
   if (!t) return '<p class="mut">(cây rỗng)</p>';
